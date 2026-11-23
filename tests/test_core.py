@@ -283,6 +283,11 @@ class StrategyTest(unittest.TestCase):
 
 
 class BacktestTest(unittest.TestCase):
+    def test_calmar_zero_and_short_period(self):
+        self.assertEqual(backtest.score(dict(cagr=0.0, mdd=0), "calmar"), 0)
+        for mdd in (-0.1, -0.5):
+            self.assertEqual(backtest.score(dict(cagr=None, total_return=0.02, mdd=mdd), "calmar"), 0.02)
+
     def test_buy_and_hold_matches_price_change(self):
         candles = [candle(f"d{i:03d}", 100.0 + i, 100.0 + i, 100.0 + i, 100.0 + i) for i in range(100)]
         r = backtest.simulate(create_strategy("buy_and_hold"), candles, 0.0005, warmup=10)
@@ -389,6 +394,23 @@ class StopLossTest(unittest.TestCase):
 
 
 class ComboRuleTest(unittest.TestCase):
+    def test_unknown_sell_leg_blocks_only_and_stop(self):
+        from mypie import combosearch
+        import math
+        history = flat_history(25)
+        history[-1].update(high=105, close=104)
+        names = ["turtle", "new_high_52w"]
+        make = lambda name: STOCK_STRATEGIES[name](None)
+        for op, expected in (("and", None), ("or", 100.0)):
+            rule = dict(buy=["turtle"], sell=names, sell_op=op)
+            plan = make_rule(rule, make).plan(history, 104)
+            self.assertFalse(plan.sell_at_open)
+            self.assertEqual(plan.sell_stop, expected)
+            parts = [combosearch.precompute(make(n), history + flat_history(1, 104), 25, 260) for n in names]
+            at_open, stops = combosearch.sell_side(parts, op)
+            self.assertFalse(at_open[0])
+            self.assertEqual(None if math.isnan(stops[0]) else stops[0], expected)
+
     """살 때·팔 때 전략 조합 (strategies/combo.py)."""
 
     def test_rules_are_tidied_like_the_web_page(self):

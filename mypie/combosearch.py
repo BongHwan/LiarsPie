@@ -90,7 +90,7 @@ def sell_side(parts: list, op: str) -> tuple[array, array]:
         stops = [s for s in holding if s == s]
         if stops and op == "or":
             stop[k] = max(stops)
-        elif stops and len(stops) == len(holding):
+        elif stops and all(f & KNOWN for f in flags) and len(stops) == len(holding):
             stop[k] = min(stops)
     return at_open, stop
 

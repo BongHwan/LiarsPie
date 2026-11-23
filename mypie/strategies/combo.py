@@ -166,7 +166,7 @@ class Combo(Strategy):
             stops = [plans[n].sell_stop for n in holding if plans[n].sell_stop is not None]
             if stops and sell_op == "or":
                 sell_stop = max(stops)                      # 하나라도 이탈하면
-            elif stops and len(stops) == len(holding):
+            elif stops and all(known[n] for n in sell) and len(stops) == len(holding):
                 sell_stop = min(stops)                      # 아직 들고 있는 쪽이 모두 이탈해야
 
         state = lambda n: "보유" if now[n] else "관망" if known[n] else SHORT

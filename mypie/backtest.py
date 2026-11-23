@@ -123,8 +123,8 @@ def simulate(strategy: Strategy, candles: list[dict], fee_rate: float, warmup: i
 
 
 def score(result: dict, rank_by: str) -> float:
-    if rank_by == "calmar":  # 최대 낙폭 대비 연평균 수익
-        return (result["cagr"] or -1) / max(abs(result["mdd"]), 0.01)
+    if rank_by == "calmar" and result["cagr"] is not None:  # 최대 낙폭 대비 연평균 수익
+        return result["cagr"] / max(abs(result["mdd"]), 0.01)
     return result["total_return"]
 
 
